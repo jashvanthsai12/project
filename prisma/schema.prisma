@@ -1,0 +1,180 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                 String        @id // Clerk user ID
+  email              String        @unique
+  fullName           String?
+  imageUrl           String?
+  defaultTemplateId  String?       @default("modern")
+  defaultThemeColor  String?       @default("#2563eb")
+  defaultFontFamily  String?       @default("Inter")
+  aiPreferences      Json?         // JSON settings
+  resumes            Resume[]
+  coverLetters       CoverLetter[]
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+}
+
+model Resume {
+  id            String         @id @default(uuid())
+  userId        String
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title         String         @default("Untitled Resume")
+  templateId    String         @default("modern")
+  themeColor    String         @default("#2563eb")
+  fontFamily    String         @default("Inter")
+  summary       String?        @db.Text
+  personalInfo  PersonalInfo?
+  education     Education[]
+  experience    Experience[]
+  projects      Project[]
+  skills        Skills?
+  certificates  Certificate[]
+  achievements  Achievement?
+  coverLetter   CoverLetter?
+  atsReports    ATSReport[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([userId])
+}
+
+model PersonalInfo {
+  id           String   @id @default(uuid())
+  resumeId     String   @unique
+  resume       Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  fullName     String
+  jobTitle     String
+  email        String
+  phone        String
+  address      String?
+  linkedIn     String?
+  gitHub       String?
+  portfolio    String?
+  website      String?
+  profilePhoto String?
+}
+
+model Education {
+  id        String   @id @default(uuid())
+  resumeId  String
+  resume    Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  college   String
+  degree    String
+  branch    String?
+  cgpa      String?
+  startDate String
+  endDate   String
+  current   Boolean  @default(false)
+
+  @@index([resumeId])
+}
+
+model Experience {
+  id               String   @id @default(uuid())
+  resumeId         String
+  resume           Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  company          String
+  role             String
+  location         String?
+  startDate        String
+  endDate          String
+  current          Boolean  @default(false)
+  responsibilities String[]
+  achievements     String[]
+
+  @@index([resumeId])
+}
+
+model Project {
+  id           String   @id @default(uuid())
+  resumeId     String
+  resume       Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  name         String
+  description  String   @db.Text
+  technologies String[]
+  githubLink   String?
+  liveUrl      String?
+
+  @@index([resumeId])
+}
+
+model Skills {
+  id             String   @id @default(uuid())
+  resumeId       String   @unique
+  resume         Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  technical      String[]
+  soft           String[]
+  languages      String[]
+  frameworks     String[]
+  databases      String[]
+  cloudPlatforms String[]
+  tools          String[]
+}
+
+model Certificate {
+  id            String  @id @default(uuid())
+  resumeId      String
+  resume        Resume  @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  name          String
+  organization  String
+  date          String
+  credentialUrl String?
+
+  @@index([resumeId])
+}
+
+model Achievement {
+  id                  String   @id @default(uuid())
+  resumeId            String   @unique
+  resume              Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  awards              String[]
+  publications        String[]
+  volunteerExperience String[]
+}
+
+model CoverLetter {
+  id             String   @id @default(uuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resumeId       String?  @unique
+  resume         Resume?  @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+  companyName    String
+  jobTitle       String
+  hiringManager  String?
+  jobDescription String?  @db.Text
+  content        String   @db.Text
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model ATSReport {
+  id                  String   @id @default(uuid())
+  resumeId            String
+  resume              Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  score               Int
+  formattingScore     Int
+  keywordsScore       Int
+  readabilityScore    Int
+  weakVerbs           String[]
+  missingSkills       String[]
+  missingSections     String[]
+  grammarSuggestions  String[]
+  actionVerbsFeedback String[]
+  jobMatchScore       Int?
+  detailedAnalysis    String   @db.Text
+  createdAt           DateTime @default(now())
+
+  @@index([resumeId])
+}
